@@ -1,0 +1,1263 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="pragma" content="no-cache" />
+  <meta http-equiv="expires" content="-1" />
+  <title>STARLINK &mdash; Hotspot Login</title>
+  <!-- login.html fasa2 v4 -->
+  <link rel="stylesheet" href="style.css" />
+  <script src="md5.js"></script>
+</head>
+<body>
+    <!-- MIKROTIK HIDDEN FORM (Required for CHAP Authentication) -->
+    <!-- ═══════════════════════════════════════════════════════════════ -->
+    <form name="sendin" action="$(link-login-only)" method="post" style="display:none">
+        <input type="hidden" name="username" />
+        <input type="hidden" name="password" />
+        <input type="hidden" name="dst" value="" id="redirectDst" />
+        <input type="hidden" name="popup" value="false" />
+    </form>
+
+
+<div class="portal-shell">
+  <div class="portal-wrap">
+    <header class="topbar">
+      <button type="button" class="icon-btn" onclick="goToProfile()" aria-label="Profil Device"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></button>
+      <div class="wordmark">STARLINK</div>
+      <button type="button" class="icon-btn" onclick="openModal('modal-support')" aria-label="Bantuan Admin"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></button>
+    </header>
+
+    <section class="dish-hero">
+      <svg viewBox="0 0 360 215" class="dish-svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="ds" x1="15%" y1="5%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#9DA3AE"/>
+      <stop offset="30%" stop-color="#4A505A"/>
+      <stop offset="68%" stop-color="#1B1E24"/>
+      <stop offset="100%" stop-color="#0C0D10"/>
+    </linearGradient>
+    <linearGradient id="dr" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E5E7EB" stop-opacity="0.95"/>
+      <stop offset="50%" stop-color="#9CA3AF" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#374151" stop-opacity="0.4"/>
+    </linearGradient>
+    <linearGradient id="mg" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0B0C0E"/>
+      <stop offset="42%" stop-color="#3F444E"/>
+      <stop offset="100%" stop-color="#08090B"/>
+    </linearGradient>
+    <linearGradient id="bf" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#272A32" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#090A0C" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M28 164 Q180 18 332 128" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1" stroke-dasharray="3 5"/>
+  <path d="M183 176 L122 210 L138 210 L185 182 L232 210 L246 210 L190 176 Z" fill="url(#bf)"/>
+  <rect x="178" y="106" width="13" height="76" rx="3" fill="url(#mg)"/>
+  <rect x="181" y="106" width="2" height="74" fill="rgba(255,255,255,0.15)"/>
+  <path d="M56 119 L194 21 Q204 14 217 19 L319 52 Q326 55 320 62 L188 122 Q176 126 164 124 L60 121 Z" fill="#0A0B0E" opacity="0.95"/>
+  <path d="M52 116 L193 17 Q202 10 214 14 L319 49 Q327 52 318 59 L198 117 Q187 122 172 120 L55 117 Z" fill="url(#ds)" stroke="url(#dr)" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M65 113 L196 22 Q203 17 212 20 L306 51" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="0.9" stroke-linecap="round"/>
+</svg>
+      <div class="dish-overlay">
+        <span class="dish-kicker">STARLINK</span>
+        <div class="dish-status-row"><h1 class="dish-status">ONLINE</h1><span class="status-dot"></span></div>
+      </div>
+    </section>
+
+    $(if error)
+    <div id="mtError" style="display:none">$(error)</div>
+    $(endif)
+
+    <div class="quick-actions">
+      <button type="button" class="circle-action" onclick="openModal('modal-paket')"><span class="circle-btn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg></span><span class="circle-label">Pakej</span></button>
+      <button type="button" class="circle-action" onclick="openModal('modal-info')"><span class="circle-btn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M4.9 19.1a10 10 0 0 1 0-14.2"/></svg></span><span class="circle-label">Info</span></button>
+      <button type="button" class="circle-action" onclick="openModal('modal-support')"><span class="circle-btn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg></span><span class="circle-label">Bantuan</span></button>
+    </div>
+
+    <div class="card login-box">
+      <div class="tabs" role="tablist"><button type="button" class="tab-btn active">Kod Voucher</button></div>
+
+      <div class="saved-notice" id="savedNotice"><span class="icon">&#128190;</span><span>Voucher tersimpan dimuat semula</span></div>
+
+      <form name="login" id="loginForm" onsubmit="return handleLogin(event)">
+        <div class="field">
+          <label for="voucherInput">Kod Voucher</label>
+          <div class="voucher-input-wrapper">
+            <input type="text" id="voucherInput" name="username" class="input mono" placeholder="CONTOH: ABC123" maxlength="20" autocomplete="off" required />
+            <button type="button" class="voucher-btn" id="btnToggleVoucher" onclick="toggleVoucherVisibility()" title="Tunjuk/Sorok Voucher">&#128065;&#65039;</button>
+            <button type="button" class="voucher-btn clear-btn" id="btnClearVoucher" onclick="clearSavedVoucher()" title="Padam Voucher Tersimpan" style="display:none;">&#128465;&#65039;</button>
+          </div>
+          <input type="hidden" name="password" id="passwordInput">
+        </div>
+        <button type="submit" class="btn-primary" id="btnLogin">Hubungkan Sekarang</button>
+      </form>
+
+      <div id="trialSection" style="display:none;">
+        <button type="button" class="btn-secondary" id="btnTrial" onclick="handleTrial()">&#9201;&#65039; Cuba Trial Percuma</button>
+        <div class="trial-note" id="trialNote">Setiap peranti boleh cuba sekali setiap 24 jam</div>
+      </div>
+    </div>
+
+    <div class="success-box" id="successBox" style="display:none;">
+      <div class="success-icon">&#9989;</div>
+      <h2>Login Berjaya!</h2>
+      <p>Selamat datang ke WiFi STARLINK</p>
+      <div class="voucher-display"><span class="voucher-label">Voucher Anda</span><span class="voucher-code" id="successVoucher">-</span></div>
+      <p id="redirectMsg">&#9203; Menuju ke halaman status...</p>
+      <a href="#" id="btnStatusLink" class="btn-primary" style="display:flex;align-items:center;justify-content:center" target="_blank">Lihat Status (Manual)</a>
+    </div>
+
+    <footer class="footer">STARLINK Hotspot Terminal &middot; Internet Satelit Berkelajuan Tinggi<br>DNA Protected</footer>
+  </div>
+</div>
+
+<div id="modal-paket" class="modal-backdrop" onclick="if(event.target===this)closeModal('modal-paket')">
+  <div class="modal-panel">
+    <div class="modal-head"><h3 class="modal-title">Pakej Internet STARLINK</h3><button type="button" class="icon-btn" onclick="closeModal('modal-paket')">&times;</button></div>
+      <div class="pkg-item"><div><div class="pkg-name">Pakej 1 Hari &middot; </div><div class="pkg-meta">Tempoh 24 Jam &middot; Tanpa had data</div></div><div style="text-align:right"><a class="pkg-wa" href="#" onclick="return askAiBuy('Saya mahu beli Pakej 1 Hari . Macam mana nak bayar?');">Beli via AI &rarr;</a></div></div>
+      <div class="pkg-item"><div><div class="pkg-name">Pakej 1 Minggu &middot; </div><div class="pkg-meta">Tempoh 7 Hari &middot; Tanpa had data</div></div><div style="text-align:right"><a class="pkg-wa" href="#" onclick="return askAiBuy('Saya mahu beli Pakej 1 Minggu . Macam mana nak bayar?');">Beli via AI &rarr;</a></div></div>
+      <div class="pkg-item"><div><div class="pkg-name">Pakej 1 Bulan &middot; </div><div class="pkg-meta">Tempoh 30 Hari &middot; Tanpa had data</div></div><div style="text-align:right"><a class="pkg-wa" href="#" onclick="return askAiBuy('Saya mahu beli Pakej 1 Bulan . Macam mana nak bayar?');">Beli via AI &rarr;</a></div></div>
+      <p style="font-size:12px;color:#9CA3AF;text-align:center;line-height:1.5;margin:14px 0 0;">Mahu pakej lain? <a href="#" onclick="return askAiBuy('Saya mahu tanya tentang pakej lain.');" style="color:#34D399;font-weight:700;">Tanya AI &rarr;</a></p>
+  </div>
+</div>
+
+<div id="modal-info" class="modal-backdrop" onclick="if(event.target===this)closeModal('modal-info')">
+  <div class="modal-panel">
+    <div class="modal-head"><h3 class="modal-title">Info Perangkat</h3><button type="button" class="icon-btn" onclick="closeModal('modal-info')">&times;</button></div>
+    <div class="chip-grid">
+      <div class="chip"><div class="chip-l">Browser</div><div class="value" id="statusBrowser">-</div></div>
+      <div class="chip"><div class="chip-l">DNA</div><div class="value pending" id="statusDNA">...</div></div>
+    </div>
+    <div class="menu-stack">
+      <div class="acc"><div class="acc-head" onclick="toggleDebug('dnaDebug')"><span class="menu-row-title">Device DNA</span><span class="menu-row-right"><span class="acc-badge" id="dnaBadge">-</span><span class="toggle-arrow" id="dnaArrow">&#9662;</span></span></div><div class="debug-content" id="dnaDebug"><table class="debug-table" id="dnaTable"><tr><td colspan="2">Loading...</td></tr></table></div></div>
+      <div class="acc"><div class="acc-head" onclick="toggleDebug('requestDebug')"><span class="menu-row-title">Request / Response</span><span class="menu-row-right"><span class="acc-badge" id="requestBadge">-</span><span class="toggle-arrow" id="requestArrow">&#9662;</span></span></div><div class="debug-content" id="requestDebug"><pre id="requestContent">Belum ada request</pre></div></div>
+    </div>
+  </div>
+</div>
+
+<div id="modal-support" class="modal-backdrop" onclick="if(event.target===this)closeModal('modal-support')">
+  <div class="modal-panel">
+    <div class="modal-head"><h3 class="modal-title">Khidmat Pelanggan</h3><button type="button" class="icon-btn" onclick="closeModal('modal-support')">&times;</button></div>
+    <p style="font-size:13px;color:#D1D5DB;line-height:1.5;margin:0 0 14px;">Perlukan voucher baharu atau ada masalah sambungan? Tanya Pembantu AI STARLINK. Jika perlu, ia akan sambungkan anda kepada Admin.</p>
+    <button type="button" class="btn-primary" onclick="aiOpen()" style="display:flex;align-items:center;justify-content:center;width:100%">Tanya AI</button>
+  </div>
+</div>
+
+<div id="modal-result" class="modal-backdrop" onclick="if(event.target===this)closeModal('modal-result')">
+  <div class="modal-panel">
+    <div class="modal-head"><h3 class="modal-title">Makluman</h3><button type="button" class="icon-btn" onclick="closeModal('modal-result')">&times;</button></div>
+    <div class="result-box" id="resultBox"><div class="title"><span id="resultIcon">&#9989;</span><span id="resultTitle">Success</span></div><div class="message" id="resultMessage"></div></div>
+    <button type="button" class="btn-primary" id="resultBtn" onclick="closeModal('modal-result')">Tutup</button>
+    <button type="button" class="btn-secondary" id="resultAiBtn" style="display:none;margin-top:10px" onclick="closeModal('modal-result');if(typeof aiOpen==='function')aiOpen();">&#10024; Tanya AI</button>
+  </div>
+</div>
+
+<div class="loading-overlay" id="loadingOverlay"><div class="spinner"></div><div class="loading-text" id="loadingText">Validating...</div></div>
+
+<!-- KONFIGURASI: tukar PANEL_URL dan SITE_ID di sini sahaja -->
+    <script>
+        // Alamat panel (tanpa "/" di hujung)
+        const PANEL_URL = 'https://pintasan.cu.ma/hotspot';
+        // 0 = router admin (config.php). Untuk klien: nombor ID klien (lihat menu Klien & Saldo)
+        const SITE_ID = 0;
+
+        // Mikrotik variables (akan di-replace oleh Mikrotik)
+        // false = hantar kata laluan terus (PAP), sama seperti login lama yang terbukti jalan.
+        // true  = guna CHAP (md5) jika router menyediakannya.
+        const USE_CHAP = false;
+        const CHAP_ID = '$(chap-id)';
+        const CHAP_CHALLENGE = '$(chap-challenge)';
+
+        // Hantar JSON ke panel. text/plain = tiada preflight CORS.
+        async function postPanel(path, body) {
+            const ctl = new AbortController();
+            const timer = setTimeout(() => ctl.abort(), 20000);
+            try {
+                const res = await fetch(PANEL_URL + '/' + path, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain' },
+                    body: JSON.stringify(body),
+                    signal: ctl.signal
+                });
+                let data = {};
+                try { data = await res.json(); } catch (e) { data = { success: false, message: 'Jawapan pelayan tidak sah.' }; }
+                return { status: res.status, data: data };
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        function dnaPayload() {
+            return {
+                model: capturedDNA.model,
+                gpuVendor: capturedDNA.gpuVendor,
+                gpu: capturedDNA.gpu,
+                audioLatency: capturedDNA.audioLatency,
+                screen: capturedDNA.screen,
+                pixelRatio: capturedDNA.pixelRatio,
+                touchPoints: capturedDNA.touchPoints,
+                maxTexture: capturedDNA.maxTexture,
+                glExtensions: capturedDNA.glExtensions,
+                browserType: capturedDNA.browserType
+            };
+        }
+    </script>
+
+<script>
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+  var ADMIN_WA = '60XXXXXXXXXX'; // GANTI dengan nombor WhatsApp admin (format 60...)
+  var KIOSK_INFO = 'ISI: lokasi kiosk dan waktu operasi'; // GANTI untuk setiap router/kawasan
+  document.querySelectorAll('[data-wa]').forEach(function (a) {
+    a.href = 'https://wa.me/' + ADMIN_WA + '?text=' + encodeURIComponent(a.getAttribute('data-wa'));
+  });
+</script>
+
+    <script>
+        // ═══════════════════════════════════════════════════════════════
+        // GLOBAL VARIABLES
+        // ═══════════════════════════════════════════════════════════════
+        let capturedDNA = null;
+        
+        // ═══════════════════════════════════════════════════════════════
+        // DNA CAPTURE FUNCTIONS
+        // ═══════════════════════════════════════════════════════════════
+        
+        function detectBrowserType() {
+            const ua = navigator.userAgent;
+            
+            if (ua.includes('Firefox/')) {
+                return { type: 'Firefox', allowed: false };
+            }
+            if (ua.includes('; wv)') || ua.includes('WebView')) {
+                return { type: 'WebView', allowed: true };
+            }
+            if (ua.includes('HeyTapBrowser')) {
+                return { type: 'HeyTap', allowed: true };
+            }
+            if (ua.includes('Chrome/')) {
+                return { type: 'Chrome', allowed: true };
+            }
+            return { type: 'Other', allowed: true };
+        }
+        
+        function extractModel() {
+            const ua = navigator.userAgent;
+            
+            let match = ua.match(/Android\s[\d.]+;\s([^)]+)\sBuild\//);
+            if (match && match[1]) {
+                let model = match[1].trim();
+                if (model.includes(';')) {
+                    model = model.split(';').pop().trim();
+                }
+                if (model !== 'K') {
+                    return model;
+                }
+            }
+            
+            if (ua.includes('; K)') || ua.includes('; K ')) {
+                return 'hidden-by-chrome';
+            }
+            
+            return 'unknown';
+        }
+        
+        async function captureAudioLatency() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const latency = audioCtx.baseLatency;
+                audioCtx.close();
+                return latency || 'N/A';
+            } catch (e) {
+                return 'N/A';
+            }
+        }
+        
+        function captureWebGL() {
+            try {
+                const canvas = document.createElement('canvas');
+                const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+                
+                if (!gl) {
+                    return { vendor: 'N/A', renderer: 'N/A', maxTexture: 'N/A', extensions: 0 };
+                }
+                
+                const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
+                
+                return {
+                    vendor: debugInfo ? gl.getParameter(debugInfo.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR),
+                    renderer: debugInfo ? gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER),
+                    maxTexture: gl.getParameter(gl.MAX_TEXTURE_SIZE),
+                    extensions: gl.getSupportedExtensions()?.length || 0
+                };
+            } catch (e) {
+                return { vendor: 'N/A', renderer: 'N/A', maxTexture: 'N/A', extensions: 0 };
+            }
+        }
+        
+        async function captureDNA() {
+            const browser = detectBrowserType();
+            const webgl = captureWebGL();
+            const audioLatency = await captureAudioLatency();
+            
+            return {
+                model: extractModel(),
+                gpuVendor: webgl.vendor,
+                gpu: webgl.renderer,
+                audioLatency: audioLatency,
+                screen: `${window.screen.width}x${window.screen.height}`,
+                pixelRatio: window.devicePixelRatio,
+                touchPoints: navigator.maxTouchPoints,
+                maxTexture: webgl.maxTexture,
+                glExtensions: webgl.extensions,
+                browserType: browser.type,
+                browserAllowed: browser.allowed,
+                platform: navigator.platform,
+                userAgent: navigator.userAgent,
+                capturedAt: new Date().toISOString()
+            };
+        }
+        
+        // ═══════════════════════════════════════════════════════════════
+        // DISPLAY FUNCTIONS
+        // ═══════════════════════════════════════════════════════════════
+        
+        function displayDNA(dna) {
+            const fields = [
+                { key: 'model', label: 'Model', primary: true },
+                { key: 'gpuVendor', label: 'GPU Vendor', primary: true },
+                { key: 'gpu', label: 'GPU', primary: true },
+                { key: 'audioLatency', label: 'Audio Latency', primary: true },
+                { key: 'screen', label: 'Screen' },
+                { key: 'pixelRatio', label: 'Pixel Ratio' },
+                { key: 'touchPoints', label: 'Touch Points' },
+                { key: 'maxTexture', label: 'Max Texture' },
+                { key: 'glExtensions', label: 'GL Extensions' },
+                { key: 'browserType', label: 'Browser Type' }
+            ];
+            
+            let html = '';
+            fields.forEach(f => {
+                const style = f.primary ? 'color: #ffa502;' : '';
+                html += `<tr><td>${f.label}</td><td style="${style}">${dna[f.key]}</td></tr>`;
+            });
+            
+            document.getElementById('dnaTable').innerHTML = html;
+            document.getElementById('dnaBadge').textContent = '10 fields';
+            
+            const statusDNA = document.getElementById('statusDNA');
+            statusDNA.textContent = dna.browserAllowed ? 'OK' : 'Blocked';
+            statusDNA.className = 'value ' + (dna.browserAllowed ? 'ok' : 'error');
+            
+            document.getElementById('statusBrowser').textContent = dna.browserType;
+        }
+        
+        
+        
+        // ═══════════════════════════════════════════════════════════════
+        // LOGIN HANDLER
+        // ═══════════════════════════════════════════════════════════════
+        
+        async function handleLogin(event) {
+            event.preventDefault();
+
+            const voucher = document.getElementById('voucherInput').value.trim().toUpperCase();
+            if (!voucher) {
+                showResult(false, 'Error', 'Sila masukkan kod voucher');
+                return false;
+            }
+            if (!capturedDNA) {
+                showResult(false, 'Error', 'DNA belum di-capture. Sila refresh page.');
+                return false;
+            }
+            if (!capturedDNA.browserAllowed) {
+                showResult(false, 'Browser Tidak Disokong', 'Sila gunakan Chrome atau WebView untuk login.');
+                return false;
+            }
+
+            showLoading('Mengesahkan peranti...');
+            const requestBody = { voucher: voucher, site: SITE_ID, dna: dnaPayload() };
+            document.getElementById('requestContent').textContent = 'REQUEST:\n' + JSON.stringify(requestBody, null, 2);
+            document.getElementById('requestBadge').textContent = 'Sent';
+
+            try {
+                const r = await postPanel('validate.php', requestBody);
+                const result = r.data;
+                document.getElementById('requestContent').textContent =
+                    'REQUEST:\n' + JSON.stringify(requestBody, null, 2) +
+                    '\n\nRESPONSE (' + r.status + '):\n' + JSON.stringify(Object.assign({}, result, result.login ? { login: { username: result.login.username, password: '***' } } : {}), null, 2);
+                document.getElementById('requestBadge').textContent = r.status;
+                hideLoading();
+
+                if (result.success && result.login) {
+                    showLoading('Menyambung ke internet...');
+                    submitToMikrotikAjax(result.login.username, result.login.password).then((lr) => {
+                        hideLoading();
+                        if (lr && !lr.ok) {
+                            showResult(false, 'Router Menolak Login', lr.error);
+                        } else {
+                            showSuccessBox(voucher);
+                        }
+                    }).catch(() => {
+                        hideLoading();
+                        showSuccessBox(voucher);
+                    });
+                } else {
+                    showResult(false, 'Pengesahan Gagal', result.message || 'Ralat tidak diketahui');
+                }
+            } catch (e) {
+                hideLoading();
+                document.getElementById('requestBadge').textContent = 'Error';
+                showResult(false, 'Sambungan Gagal', 'Tidak dapat menghubungi pelayan pengesahan.\nAlamat: ' + PANEL_URL + '\nSebab: ' + (e && e.message ? e.message : e) + '\nPastikan walled garden membenarkan alamat ini.');
+            }
+            return false;
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // MIKROTIK SUBMIT (AJAX - Stay on page)
+        // ═══════════════════════════════════════════════════════════════
+        
+        async function submitToMikrotikAjax(voucher, secret) {
+            // Build password
+            let password = secret;
+            if (USE_CHAP && typeof hexMD5 === 'function' && CHAP_ID && CHAP_CHALLENGE && 
+                CHAP_ID !== '' && CHAP_CHALLENGE !== '') {
+                password = hexMD5(CHAP_ID + secret + CHAP_CHALLENGE);
+            }
+            
+            // Build form data
+            const formData = new URLSearchParams();
+            formData.append('username', voucher);
+            formData.append('password', password);
+            formData.append('dst', '');
+            formData.append('popup', 'false');
+            
+            // Get login URL from form action
+            const loginUrl = document.sendin ? document.sendin.action : '$(link-login-only)';
+            
+            let routerError = '';
+            try {
+                // Submit via fetch (AJAX)
+                const response = await fetch(loginUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: formData.toString()
+                });
+                
+                console.log('Mikrotik auth response:', response.status);
+                const html = await response.text();
+                // Router jawab dengan halaman login semula + $(error) jika gagal
+                const m = html.match(/id="mtError"[^>]*>([^<]*)</);
+                routerError = (m && m[1].trim()) ? m[1].trim() : '';
+                return { ok: !routerError, error: routerError };
+            } catch (e) {
+                console.log('Mikrotik auth error (might still work):', e.message);
+                // Even if fetch fails due to CORS etc, auth might still work
+                // Fall back to iframe submit
+                submitToMikrotikIframe(voucher, secret);
+                return { ok: true, error: '' };
+            }
+        }
+        
+        // Trial bawaan MikroTik: GET link-login-only?dst=&username=T-$(mac-esc)
+        // $(mac-esc) sudah di-escape untuk URL (cth. AA%3ABB...), jadi disambung terus ke URL
+        // tanpa URLSearchParams (kalau tidak, '%' di-encode dua kali dan router menolak).
+        async function submitTrialToMikrotik() {
+            const base = document.sendin ? document.sendin.action : '$(link-login-only)';
+            const url = base + (base.indexOf('?') >= 0 ? '&' : '?') + 'dst=&username=T-$(mac-esc)';
+            try {
+                const response = await fetch(url, { method: 'GET', credentials: 'same-origin' });
+                const html = await response.text();
+                const m = html.match(/id="mtError"[^>]*>([^<]*)</);
+                const routerError = (m && m[1].trim()) ? m[1].trim() : '';
+                return { ok: !routerError, error: routerError };
+            } catch (e) {
+                // Fallback: iframe tersembunyi
+                let iframe = document.getElementById('authFrame');
+                if (!iframe) {
+                    iframe = document.createElement('iframe');
+                    iframe.id = 'authFrame';
+                    iframe.name = 'authFrame';
+                    iframe.style.display = 'none';
+                    document.body.appendChild(iframe);
+                }
+                iframe.src = url;
+                return { ok: true, error: '' };
+            }
+        }
+
+        // Fallback: Submit via hidden iframe (no redirect)
+        function submitToMikrotikIframe(voucher, secret) {
+            // Create hidden iframe
+            let iframe = document.getElementById('authFrame');
+            if (!iframe) {
+                iframe = document.createElement('iframe');
+                iframe.id = 'authFrame';
+                iframe.name = 'authFrame';
+                iframe.style.display = 'none';
+                document.body.appendChild(iframe);
+            }
+            
+            // Point form to iframe
+            document.sendin.target = 'authFrame';
+            document.getElementById('redirectDst').value = '';
+            document.sendin.username.value = voucher;
+            
+            // Build password
+            if (USE_CHAP && typeof hexMD5 === 'function' && CHAP_ID && CHAP_CHALLENGE && 
+                CHAP_ID !== '' && CHAP_CHALLENGE !== '') {
+                document.sendin.password.value = hexMD5(CHAP_ID + secret + CHAP_CHALLENGE);
+            } else {
+                document.sendin.password.value = secret;
+            }
+            
+            // Submit to iframe (no page navigation)
+            document.sendin.submit();
+        }
+        
+        // Show success box and hide login form
+        function showSuccessBox(voucher, skipSave) {
+            // ═══════════════════════════════════════════════════════════════
+            // SAVE VOUCHER TO LOCALSTORAGE
+            // ═══════════════════════════════════════════════════════════════
+            if (!skipSave) saveVoucherToStorage(voucher);
+            
+            // Hide login box
+            document.querySelector('.login-box').style.display = 'none';
+            
+            // Hide result box
+            document.getElementById('resultBox').style.display = 'none';
+            
+            // Build status URL
+            // Trial bawaan router tiada rekod voucher di panel: guna halaman status router
+            const statusUrl = skipSave ? '$(link-status)' : PANEL_URL + '/status.php?voucher=' + encodeURIComponent(voucher);
+            
+            // Update and show success box
+            document.getElementById('successVoucher').textContent = voucher;
+            document.getElementById('btnStatusLink').href = statusUrl;
+            document.getElementById('successBox').style.display = 'block';
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+            
+            // ═══════════════════════════════════════════════════════════════
+            // AUTO REDIRECT KE HALAMAN STATUS ROUTER
+            // Redirect cepat sebelum Android Captive Portal detect & close
+            // ═══════════════════════════════════════════════════════════════
+            setTimeout(function() {
+                // Direct redirect ke status page
+                window.location.href = statusUrl;
+            }, 1500); // 1.5 saat - bagi user nampak "Login Berjaya" dulu
+            
+            // Backup: Kalau redirect tak jadi, user boleh click button manual
+        }
+        
+        // ═══════════════════════════════════════════════════════════════
+        // UI HELPERS
+        // ═══════════════════════════════════════════════════════════════
+        
+        function showResult(success, title, message) {
+            const box = document.getElementById('resultBox');
+            const icon = document.getElementById('resultIcon');
+            const titleEl = document.getElementById('resultTitle');
+            const msgEl = document.getElementById('resultMessage');
+            
+            box.className = 'result-box ' + (success ? 'success' : 'error');
+            icon.textContent = success ? '✅' : '❌';
+            titleEl.textContent = title;
+            msgEl.textContent = message;
+        }
+        
+        function showLoading(text) {
+            document.getElementById('loadingText').textContent = text || 'Loading...';
+            document.getElementById('loadingOverlay').classList.add('show');
+            document.getElementById('btnLogin').disabled = true;
+        }
+        
+        function hideLoading() {
+            document.getElementById('loadingOverlay').classList.remove('show');
+            document.getElementById('btnLogin').disabled = false;
+        }
+        
+        function toggleDebug(id) {
+            const content = document.getElementById(id);
+            const arrow = document.getElementById(id.replace('Debug', 'Arrow'));
+            content.classList.toggle('show');
+            if (arrow) arrow.classList.toggle('open');
+        }
+        
+        // ═══════════════════════════════════════════════════════════════
+        // VOUCHER STORAGE (localStorage)
+        // ═══════════════════════════════════════════════════════════════
+        
+        const VOUCHER_STORAGE_KEY = 'hotspot_saved_voucher';
+        let isVoucherVisible = true; // Default visible
+        
+        // Save voucher to localStorage
+        function saveVoucherToStorage(voucher) {
+            try {
+                localStorage.setItem(VOUCHER_STORAGE_KEY, voucher);
+                console.log('💾 Voucher saved to localStorage:', voucher);
+            } catch (e) {
+                console.warn('⚠️ Cannot save voucher:', e.message);
+            }
+        }
+        
+        // Load voucher from localStorage
+        function loadVoucherFromStorage() {
+            try {
+                const saved = localStorage.getItem(VOUCHER_STORAGE_KEY);
+                if (saved) {
+                    console.log('📂 Loaded saved voucher:', saved);
+                    return saved;
+                }
+            } catch (e) {
+                console.warn('⚠️ Cannot load voucher:', e.message);
+            }
+            return null;
+        }
+        
+        // Clear saved voucher
+        function clearSavedVoucher() {
+            try {
+                localStorage.removeItem(VOUCHER_STORAGE_KEY);
+                document.getElementById('voucherInput').value = '';
+                document.getElementById('savedNotice').classList.remove('show');
+                document.getElementById('btnClearVoucher').style.display = 'none';
+                console.log('🗑️ Saved voucher cleared');
+                
+                // Show toast/feedback
+                showToast('Voucher tersimpan telah dihapus');
+            } catch (e) {
+                console.warn('⚠️ Cannot clear voucher:', e.message);
+            }
+        }
+        
+        // Toggle voucher visibility (show/hide)
+        function toggleVoucherVisibility() {
+            const input = document.getElementById('voucherInput');
+            const btn = document.getElementById('btnToggleVoucher');
+            
+            if (isVoucherVisible) {
+                // Hide - mask the input
+                input.classList.add('masked');
+                btn.textContent = '👁️‍🗨️';
+                btn.title = 'Show Voucher';
+                isVoucherVisible = false;
+            } else {
+                // Show - unmask the input
+                input.classList.remove('masked');
+                btn.textContent = '👁️';
+                btn.title = 'Hide Voucher';
+                isVoucherVisible = true;
+            }
+        }
+        
+        // Initialize voucher from storage on page load
+        function initVoucherStorage() {
+            const savedVoucher = loadVoucherFromStorage();
+            
+            if (savedVoucher) {
+                // Auto-fill the input
+                document.getElementById('voucherInput').value = savedVoucher;
+                
+                // Show saved notice
+                document.getElementById('savedNotice').classList.add('show');
+                
+                // Show clear button
+                document.getElementById('btnClearVoucher').style.display = 'flex';
+                
+                // Auto-hide voucher for privacy (optional - can disable)
+                // toggleVoucherVisibility();
+                
+                console.log('✅ Voucher auto-loaded from storage');
+            }
+        }
+        
+        // Simple toast notification
+        function showToast(message) {
+            // Create toast element if not exist
+            let toast = document.getElementById('toastNotify');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'toastNotify';
+                toast.style.cssText = `
+                    position: fixed;
+                    bottom: 20px;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    background: rgba(0, 0, 0, 0.9);
+                    color: #fff;
+                    padding: 12px 24px;
+                    border-radius: 8px;
+                    font-size: 0.9em;
+                    z-index: 9999;
+                    opacity: 0;
+                    transition: opacity 0.3s ease;
+                    border: 1px solid rgba(0, 212, 255, 0.3);
+                `;
+                document.body.appendChild(toast);
+            }
+            
+            toast.textContent = message;
+            toast.style.opacity = '1';
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+            }, 2500);
+        }
+        
+        // ═══════════════════════════════════════════════════════════════
+        // INITIALIZATION
+        // ═══════════════════════════════════════════════════════════════
+        
+        async function init() {
+            console.log('🚀 Initializing Hotspot DNA System...');
+            
+            // Load saved voucher first
+            initVoucherStorage();
+            
+            // Capture DNA
+            capturedDNA = await captureDNA();
+            displayDNA(capturedDNA);
+            console.log('🧬 DNA:', capturedDNA);
+            
+            // ═══════════════════════════════════
+            // CHECK TRIAL STATUS SELEPAS DNA READY
+            // ═══════════════════════════════════
+            await checkTrialStatus();
+            
+            console.log('✅ System ready!');
+        }
+
+        // ═══════════════════════════════════════════════════════════════
+        // TRIAL FUNCTIONS
+        // ═══════════════════════════════════════════════════════════════
+
+        // Keadaan trial (dibaca oleh pembantu AI): unknown | available | used
+        var trialState = 'unknown';
+        async function checkTrialStatus() {
+            const section = document.getElementById('trialSection');
+            try {
+                const r = await postPanel('trial.php', { action: 'check', site: SITE_ID, dna: dnaPayload() });
+                // $(trial) ialah 'yes'/'no' daripada router (had trial mengikut MAC di router)
+                const routerSaysNo = ('$(trial)' === 'no');
+                if (r.data.success && r.data.usedToday === false && !routerSaysNo) {
+                    trialState = 'available';
+                    section.style.display = 'block';
+                    document.getElementById('trialNote').textContent = 'Setiap peranti boleh cuba sekali setiap 24 jam';
+                } else {
+                    trialState = (r.data.success ? 'used' : 'unknown');   // sudah guna (DNA atau MAC di router)
+                    section.style.display = 'none';
+                }
+            } catch (e) {
+                section.style.display = 'none'; // pelayan tidak dicapai: sembunyi (selamat)
+            }
+        }
+
+        async function handleTrial() {
+            if (!capturedDNA) {
+                showResult(false, 'Error', 'DNA belum ready. Sila refresh page.');
+                return;
+            }
+            if (!capturedDNA.browserAllowed) {
+                showResult(false, 'Browser Tidak Disokong', 'Sila gunakan Chrome atau WebView.');
+                return;
+            }
+            const btnTrial = document.getElementById('btnTrial');
+            btnTrial.disabled = true;
+            btnTrial.textContent = '⏳ Menyambung...';
+            showLoading('Menyediakan percubaan percuma...');
+            try {
+                const r = await postPanel('trial.php', { action: 'start', site: SITE_ID, dna: dnaPayload() });
+                const d = r.data;
+                hideLoading();
+                // Mod ROUTER: hosting hanya meluluskan (DNA); trial dijalankan oleh ciri Trial bawaan MikroTik.
+                if (d.success && d.mode === 'router') {
+                    trialState = 'used';
+                    document.getElementById('trialSection').style.display = 'none';
+                    showLoading('Menyambung ke internet...');
+                    let lr = { ok: true, error: '' };
+                    try { lr = await submitTrialToMikrotik(); } catch (e) {}
+                    hideLoading();
+                    if (lr && !lr.ok) {
+                        showResult(false, 'Trial Ditolak Router', lr.error);
+                        return;
+                    }
+                    showSuccessBox('Trial 10 Minit', true);
+                    return;
+                }
+                if (d.success && d.login) {
+                    document.getElementById('trialSection').style.display = 'none';
+                    showLoading('Menyambung ke internet...');
+                    let lr = { ok: true, error: '' };
+                    try { lr = await submitToMikrotikAjax(d.login.username, d.login.password); } catch (e) {}
+                    hideLoading();
+                    if (lr && !lr.ok) {
+                        showResult(false, 'Router Menolak Login', lr.error);
+                        return;
+                    }
+                    showSuccessBox(d.login.username, true);
+                    return;
+                }
+                if (d.error === 'TRIAL_USED') {
+                    document.getElementById('trialSection').style.display = 'none';
+                }
+                btnTrial.disabled = false;
+                btnTrial.textContent = '⏱️ Cuba Trial Percuma';
+                showResult(false, 'Trial Tidak Dapat Dimulakan', d.message || 'Cuba lagi sebentar.');
+            } catch (e) {
+                hideLoading();
+                btnTrial.disabled = false;
+                btnTrial.textContent = '⏱️ Cuba Trial Percuma';
+                showResult(false, 'Sambungan Gagal', 'Tidak dapat menghubungi pelayan pengesahan.\nAlamat: ' + PANEL_URL + '\nSebab: ' + (e && e.message ? e.message : e) + '\nPastikan walled garden membenarkan alamat ini.');
+            }
+        }
+
+        // Run on load
+        window.addEventListener('load', init);
+    </script>
+<script>
+  (function () {
+    var _showResult = showResult, _showLoading = showLoading;
+    showResult = function (success, title, message) {
+      _showResult(success, title, message);
+      // Voucher tamat/habis had: butang jadi "Lihat Status" (ke status.php), bukan "Tutup"
+      var btn = document.getElementById('resultBtn');
+      var aiBtn = document.getElementById('resultAiBtn');
+      if (aiBtn) aiBtn.style.display = (!success && typeof aiOpen === 'function') ? 'flex' : 'none';
+      var vEl = document.getElementById('voucherInput');
+      var v = (vEl && vEl.value ? vEl.value : '').trim().toUpperCase();
+      // Sebarang ralat login (bukan masalah sambungan ke pelayan) + ada kod voucher => tawarkan "Lihat Status"
+      var expired = !success && String(title).indexOf('Sambungan') !== 0;
+      if (btn) {
+        if (expired && v) {
+          btn.textContent = 'Lihat Status';
+          btn.onclick = function () { window.location.href = PANEL_URL + '/status.php?voucher=' + encodeURIComponent(v); };
+        } else {
+          btn.textContent = 'Tutup';
+          btn.onclick = function () { closeModal('modal-result'); };
+        }
+      }
+      if (!success) openModal('modal-result');
+    };
+    showLoading = function (text) { closeModal('modal-result'); _showLoading(text); };
+    var mt = document.getElementById('mtError');
+    if (mt && mt.textContent.trim()) {
+      window.addEventListener('load', function () { showResult(false, 'Pengesahan Gagal', mt.textContent.trim()); });
+    }
+  })();
+</script>
+<form id="profileForm" method="POST" action="" style="display:none;"><input type="hidden" name="dna" id="profileDNA"></form>
+<script>
+function goToProfile() {
+    if (typeof capturedDNA === 'undefined' || !capturedDNA) {
+        alert('DNA peranti belum siap. Cuba sebentar lagi.');
+        return;
+    }
+    var f = document.getElementById('profileForm');
+    f.action = PANEL_URL + '/profile.php';
+    document.getElementById('profileDNA').value = JSON.stringify({
+        model: capturedDNA.model, gpuVendor: capturedDNA.gpuVendor, gpu: capturedDNA.gpu,
+        audioLatency: capturedDNA.audioLatency, screen: capturedDNA.screen, pixelRatio: capturedDNA.pixelRatio,
+        touchPoints: capturedDNA.touchPoints, maxTexture: capturedDNA.maxTexture, glExtensions: capturedDNA.glExtensions,
+        browserType: capturedDNA.browserType
+    });
+    f.submit();
+}
+</script>
+<!-- ===== STARLINK AI CHAT: BAHAGIAN 1 (CSS) ===== -->
+<style>
+.ai-overlay{position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;
+  padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));
+  background:rgba(0,0,0,.88);}
+@supports ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
+  .ai-overlay{background:rgba(0,0,0,.68);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);}
+}
+.ai-overlay.ai-open{display:flex;animation:aiFade .35s ease-out;}
+@keyframes aiFade{from{opacity:0}to{opacity:1}}
+.ai-shell{width:100%;max-width:440px;height:min(86vh,620px);height:min(86dvh,620px);
+  display:flex;flex-direction:column;color:#E5E7EB;font-family:inherit;}
+.ai-head{display:flex;align-items:center;justify-content:space-between;padding:4px 2px 12px;
+  border-bottom:1px solid rgba(255,255,255,.1);}
+.ai-title{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#fff;
+  display:flex;align-items:center;gap:8px;}
+.ai-dot{width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 10px rgba(255,255,255,.8);
+  animation:aiPulse 2.4s ease-in-out infinite;}
+@keyframes aiPulse{0%,100%{opacity:.35}50%{opacity:1}}
+.ai-close{background:none;border:0;color:#9CA3AF;font-size:26px;line-height:1;cursor:pointer;padding:0 4px;}
+.ai-log{flex:1;overflow-y:auto;padding:18px 2px 10px;-webkit-overflow-scrolling:touch;}
+.ai-msg{margin:0 0 16px;font-size:15px;line-height:1.65;overflow-wrap:anywhere;word-wrap:break-word;}
+.ai-bot{color:#F3F4F6;}
+.ai-user{margin-left:auto;max-width:82%;width:fit-content;padding:9px 13px;border:1px solid rgba(255,255,255,.16);
+  border-radius:14px;font-size:13px;color:#D1D5DB;background:rgba(255,255,255,.04);}
+.ai-w{display:inline-block;}
+.ai-ch{display:inline-block;opacity:0;animation:aiMist .95s cubic-bezier(.2,.7,.2,1) forwards;}
+@keyframes aiMist{
+  0%{opacity:0;filter:blur(9px);transform:translateY(7px) scale(1.25);text-shadow:0 0 16px rgba(255,255,255,.9);}
+  55%{opacity:.75;filter:blur(2.5px);}
+  100%{opacity:1;filter:blur(0);transform:none;text-shadow:0 0 0 rgba(255,255,255,0);}
+}
+.ai-think{display:inline-flex;gap:6px;padding:4px 0;}
+.ai-think i{width:7px;height:7px;border-radius:50%;background:#fff;opacity:.2;filter:blur(1px);
+  animation:aiThink 1.4s ease-in-out infinite;}
+.ai-think i:nth-child(2){animation-delay:.2s}
+.ai-think i:nth-child(3){animation-delay:.4s}
+@keyframes aiThink{0%,100%{opacity:.15;transform:translateY(0)}50%{opacity:.9;transform:translateY(-4px)}}
+.ai-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;}
+.ai-chip{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.05);color:#E5E7EB;
+  border-radius:999px;padding:8px 14px;font-size:12px;cursor:pointer;font-family:inherit;}
+.ai-foot{padding-top:10px;border-top:1px solid rgba(255,255,255,.1);}
+.ai-meta{min-height:16px;font-size:11px;color:#9CA3AF;margin:0 2px 8px;letter-spacing:.04em;}
+.ai-row{display:flex;gap:8px;}
+.ai-input{flex:1;min-width:0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);
+  border-radius:12px;color:#fff;padding:12px 14px;font-size:15px;font-family:inherit;outline:none;}
+.ai-input:focus{border-color:rgba(255,255,255,.5);}
+.ai-input::placeholder{color:#6B7280;}
+.ai-send{background:#fff;color:#000;border:0;border-radius:12px;padding:0 16px;font-size:12px;
+  font-weight:700;letter-spacing:.1em;cursor:pointer;font-family:inherit;}
+.ai-send:disabled,.ai-input:disabled{opacity:.45;cursor:not-allowed;}
+.ai-wa{display:block;text-align:center;margin-top:12px;font-size:12px;color:#9CA3AF;text-decoration:underline;}
+.ai-wa.ai-strong{color:#000;background:#fff;text-decoration:none;font-weight:700;letter-spacing:.08em;
+  padding:12px;border-radius:12px;}
+@media (prefers-reduced-motion:reduce){
+  .ai-ch{animation:none;opacity:1}
+  .ai-dot,.ai-think i{animation:none}
+  .ai-overlay.ai-open{animation:none}
+}
+</style>
+<!-- ===== STARLINK AI CHAT: BAHAGIAN 2 (HTML) ===== -->
+<div id="aiOverlay" class="ai-overlay" aria-hidden="true" onclick="if(event.target===this)aiClose()">
+  <div class="ai-shell" role="dialog" aria-label="Pembantu AI STARLINK">
+    <div class="ai-head">
+      <div class="ai-title"><span class="ai-dot"></span>Pembantu AI STARLINK</div>
+      <button type="button" class="ai-close" onclick="aiClose()" aria-label="Tutup">&times;</button>
+    </div>
+    <div class="ai-log" id="aiLog"></div>
+    <div class="ai-foot">
+      <div class="ai-meta" id="aiMeta"></div>
+      <div class="ai-row">
+        <input id="aiInput" class="ai-input" type="text" maxlength="300" placeholder="Taip masalah anda..." autocomplete="off">
+        <button type="button" class="ai-send" id="aiSend">HANTAR</button>
+      </div>
+      <a class="ai-wa" id="aiWa" href="#" target="_blank" rel="noopener">Hubungi Admin di WhatsApp</a>
+    </div>
+  </div>
+</div>
+<!-- ===== STARLINK AI CHAT: BAHAGIAN 3 (JS) ===== -->
+<script>
+(function () {
+  var AI_URL = 'https://WORKER-ANDA.example';
+  var VOUCHER_RE = /\b(?=[A-Za-z-]*\d)[A-Za-z]{1,4}-[A-Za-z0-9]{4,10}\b/;
+
+  var overlay = document.getElementById('aiOverlay');
+  var log = document.getElementById('aiLog');
+  var input = document.getElementById('aiInput');
+  var sendBtn = document.getElementById('aiSend');
+  var meta = document.getElementById('aiMeta');
+  var waEl = document.getElementById('aiWa');
+  if (!overlay) return;
+
+  var lastError = '';
+  var panelReachable = true;
+  var hist = [];
+  var busy = false, limited = false, greeted = false, chatVoucher = '';
+  var scrollTimer = null;
+
+  function oneLine(s, max) {
+    return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, max);
+  }
+
+  // --- Intip ralat terakhir (tidak mengubah paparan sedia ada) ---
+  if (typeof showResult === 'function') {
+    var _sr = showResult;
+    showResult = function (success, title, message) {
+      try {
+        if (!success) {
+          lastError = oneLine(title + ': ' + message, 200);
+          if (String(title).indexOf('Sambungan') === 0) panelReachable = false;
+        } else {
+          lastError = '';
+        }
+      } catch (e) {}
+      return _sr(success, title, message);
+    };
+  }
+
+  // --- Hash ringkas (tiada crypto.subtle kerana portal mungkin http) ---
+  function hash(str) {
+    var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (var i = 0, ch; i < str.length; i++) {
+      ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (h2 >>> 0).toString(16) + (h1 >>> 0).toString(16);
+  }
+
+  // Kunci peranti (medan DNA yang stabil sahaja) untuk had 3 soalan sehari
+  function deviceKey() {
+    try {
+      if (typeof capturedDNA === 'undefined' || !capturedDNA) return '';
+      var d = capturedDNA;
+      return 'd' + hash([d.model, d.gpuVendor, d.gpu, d.screen, d.pixelRatio, d.touchPoints, d.maxTexture].join('|'));
+    } catch (e) { return ''; }
+  }
+
+  function getVoucher() {
+    var v = chatVoucher;
+    if (!v) {
+      try { var inp = document.getElementById('voucherInput'); if (inp) v = (inp.value || '').trim(); } catch (e) {}
+    }
+    if (!v) {
+      try { v = localStorage.getItem('hotspot_saved_voucher') || ''; } catch (e) {}
+    }
+    return String(v).replace(/[^A-Za-z0-9._\-]/g, '').slice(0, 32);
+  }
+
+  function getContext() {
+    var c = { error: lastError, panelReachable: panelReachable };
+    // Peraturan trial (DNA + 24 jam bergulung) dan keadaan semasa peranti ini
+    c.packages = 'Pakej 1 Hari (24 jam) RM5; Pakej 1 Minggu (7 hari) RM10; Pakej 1 Bulan (30 hari) RM35; tanpa had data';
+    c.buyRule = 'bayaran TUNAI sahaja kepada kiosk/admin kawasan; admin beri kod voucher selepas terima bayaran';
+    try { c.kiosk = (typeof KIOSK_INFO !== 'undefined') ? KIOSK_INFO : ''; } catch (e) { c.kiosk = ''; }
+    c.trialRule = 'sekali setiap 24 jam bagi setiap peranti (DNA); butang trial disembunyikan jika sudah guna';
+    try { c.trialState = (typeof trialState !== 'undefined') ? trialState : 'unknown'; } catch (e) { c.trialState = 'unknown'; }
+    try {
+      if (typeof capturedDNA !== 'undefined' && capturedDNA) {
+        c.browser = capturedDNA.browserType;
+        c.browserAllowed = capturedDNA.browserAllowed;
+        c.deviceModel = capturedDNA.model;
+      }
+    } catch (e) {}
+    return c;
+  }
+
+  // Profil peranti (DNA) untuk semakan /profile di panel
+  function getDna() {
+    try {
+      if (typeof capturedDNA !== 'undefined' && capturedDNA && typeof dnaPayload === 'function') return dnaPayload();
+    } catch (e) {}
+    return null;
+  }
+
+  function waHref() {
+    var t = 'Hai Admin STARLINK, saya perlukan bantuan.';
+    var v = getVoucher();
+    if (v) t += ' Kod voucher: ' + v + '.';
+    if (lastError) t += ' Ralat: ' + lastError;
+    var num = (typeof ADMIN_WA !== 'undefined') ? ADMIN_WA : '';
+    return 'https://wa.me/' + num + '?text=' + encodeURIComponent(t.slice(0, 400));
+  }
+
+  // --- Paparan ---
+  function toBottom() { log.scrollTop = log.scrollHeight; }
+  function keepScrolling(ms) {
+    if (scrollTimer) clearInterval(scrollTimer);
+    var end = Date.now() + ms;
+    scrollTimer = setInterval(function () {
+      toBottom();
+      if (Date.now() > end) { clearInterval(scrollTimer); scrollTimer = null; }
+    }, 120);
+  }
+
+  function addUser(text) {
+    var d = document.createElement('div');
+    d.className = 'ai-msg ai-user';
+    d.textContent = text;
+    log.appendChild(d);
+    toBottom();
+  }
+
+  // Teks AI: huruf muncul satu-satu seperti kabus/awan
+  function mist(box, text) {
+    var total = text.replace(/\s/g, '').length || 1;
+    var step = Math.min(30, Math.max(8, Math.floor(2800 / total)));
+    var n = 0;
+    text.split('\n').forEach(function (line, li) {
+      if (li > 0) box.appendChild(document.createElement('br'));
+      line.split(' ').forEach(function (w, wi) {
+        if (wi > 0) box.appendChild(document.createTextNode(' '));
+        if (!w) return;
+        var ws = document.createElement('span');
+        ws.className = 'ai-w';
+        var chars = Array.from ? Array.from(w) : w.split('');
+        chars.forEach(function (chr) {
+          var c = document.createElement('span');
+          c.className = 'ai-ch';
+          c.textContent = chr;
+          c.style.animationDelay = (n * step) + 'ms';
+          ws.appendChild(c);
+          n++;
+        });
+        box.appendChild(ws);
+      });
+    });
+    return n * step + 950;
+  }
+
+  function addBot(text) {
+    var box = document.createElement('div');
+    box.className = 'ai-msg ai-bot';
+    log.appendChild(box);
+    var dur = mist(box, text);
+    toBottom();
+    keepScrolling(dur);
+  }
+
+  function addThink() {
+    var d = document.createElement('div');
+    d.className = 'ai-msg ai-bot';
+    d.innerHTML = '<span class="ai-think"><i></i><i></i><i></i></span>';
+    log.appendChild(d);
+    toBottom();
+    return d;
+  }
+
+  function removeChips() {
+    var c = document.getElementById('aiChips');
+    if (c && c.parentNode) c.parentNode.removeChild(c);
+  }
+
+  function addChips() {
+    var items = [];
+    if (lastError) items.push(['Terangkan ralat tadi', 'Kenapa saya tak boleh login? Tolong terangkan ralat tadi.']);
+    items.push(['Voucher tak boleh login', 'Voucher saya tak boleh login.']);
+    items.push(['Masa voucher cepat habis', 'Kenapa masa voucher saya cepat habis?']);
+    var box = document.createElement('div');
+    box.className = 'ai-chips';
+    box.id = 'aiChips';
+    items.forEach(function (it) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ai-chip';
+      b.textContent = it[0];
+      b.onclick = function () { send(it[1]); };
+      box.appendChild(b);
+    });
+    log.appendChild(box);
+  }
+
+  function setLimitedUI() {
+    limited = true;
+    input.disabled = true;
+    sendBtn.disabled = true;
+    input.placeholder = 'Had soalan AI hari ini sudah habis';
+    waEl.className = 'ai-wa ai-strong';
+  }
+
+  // --- Hantar soalan ---
+  function send(text) {
+    text = oneLine(text, 300);
+    if (!text || busy || limited) return;
+    busy = true;
+    sendBtn.disabled = true;
+    removeChips();
+    addUser(text);
+
+    var m = text.match(VOUCHER_RE);
+    if (m) chatVoucher = m[0];
+
+    var think = addThink();
+    var dk = deviceKey();
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 20000);
+
+    fetch(AI_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: ctrl ? ctrl.signal : undefined,
+      body: JSON.stringify({
+        message: text,
+        voucher: getVoucher(),
+        deviceKey: dk,
+        dna: getDna(),
+        history: hist,
+        context: getContext()
+      })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var reply = d && d.reply ? String(d.reply) : '';
+        if (!reply) throw new Error('kosong');
+        if (think.parentNode) think.parentNode.removeChild(think);
+        addBot(reply);
+
+        if (d.source === 'limit') {
+          setLimitedUI();
+          meta.textContent = 'Had soalan AI hari ini sudah habis.';
+        } else {
+          hist.push({ role: 'user', text: text });
+          hist.push({ role: 'assistant', text: reply });
+          hist = hist.slice(-6);
+          if (dk && typeof d.remaining === 'number') {
+            meta.textContent = 'Baki soalan AI hari ini: ' + d.remaining;
+            if (d.remaining === 0) setLimitedUI();
+          }
+        }
+        waEl.href = waHref();
+      })
+      .catch(function () {
+        if (think.parentNode) think.parentNode.removeChild(think);
+        addBot('Maaf, pembantu AI tidak dapat dihubungi sekarang. Sila hubungi Admin melalui WhatsApp.');
+        waEl.className = 'ai-wa ai-strong';
+        waEl.href = waHref();
+      })
+      .then(function () {
+        clearTimeout(timer);
+        busy = false;
+        if (!limited) sendBtn.disabled = false;
+      });
+  }
+
+  // --- Buka / tutup ---
+  function open() {
+    try { closeModal('modal-support'); } catch (e) {}
+    overlay.classList.add('ai-open');
+    overlay.setAttribute('aria-hidden', 'false');
+    document.documentElement.style.overflow = 'hidden';
+    document.body.style.overflow = 'hidden';
+    if (!greeted) {
+      greeted = true;
+      addBot('Hai! Saya pembantu AI STARLINK. Ceritakan masalah liputan atau login anda, dan saya akan bantu semak.');
+      addChips();
+    }
+    waEl.href = waHref();
+    if (!limited) setTimeout(function () { try { input.focus(); } catch (e) {} }, 350);
+  }
+
+  function close() {
+    overlay.classList.remove('ai-open');
+    overlay.setAttribute('aria-hidden', 'true');
+    document.documentElement.style.overflow = '';
+    document.body.style.overflow = '';
+  }
+
+  sendBtn.onclick = function () { var v = input.value; input.value = ''; send(v); };
+  input.onkeydown = function (e) {
+    if (e.key === 'Enter' || e.keyCode === 13) { e.preventDefault(); var v = input.value; input.value = ''; send(v); }
+  };
+  waEl.addEventListener('click', function () { waEl.href = waHref(); });
+  document.addEventListener('keydown', function (e) {
+    if ((e.key === 'Escape' || e.keyCode === 27) && overlay.classList.contains('ai-open')) close();
+  });
+
+  window.aiOpen = open;
+  window.askAiBuy = function (q) {
+    try { closeModal('modal-paket'); } catch (e) {}
+    open();
+    setTimeout(function () { send(q); }, 200);
+    return false;
+  };
+  window.aiClose = close;
+})();
+</script>
+</body>
+</html>
