@@ -82,6 +82,6 @@ Halaman login dan script pemasangan untuk klien. Servis panel voucher adalah ber
 ## Nota Tambahan
 * **Anti-Tethering (TTL):** Skrip ini telah menyertakan sekatan perkongsian hotspot (`Mangle TTL=1` & `Filter TTL<63`). Jika tidak berkesan pada router tertentu, sila nyahaktifkan (*disable*) peraturan `fasttrack-connection` di **IP -> Firewall -> Filter**.
 * **Walled Garden GitHub:** Telah disertakan dalam skrip untuk membenarkan kemas kini aplikasi `.apk` dimuat turun sebelum log masuk.
-* **Versi lama (Cloudflare Worker):** https://github.com
+* **Versi lama (Cloudflare Worker):** https://github.com/AMNASIAC-DREAM/login-hotspot-TLS-fingerprint
 
 Lesen: AGPL-3.0. Fail pihak ketiga kekal di bawah lesen asal. Tidak berkaitan dengan Starlink/SpaceX.
