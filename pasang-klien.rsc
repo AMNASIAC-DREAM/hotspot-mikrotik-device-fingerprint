@@ -37,7 +37,8 @@
 /ip pool add name=wp-pool ranges=192.168.85.10-192.168.85.254
 /ip dhcp-server add name=wp-dhcp interface=$wpLan address-pool=wp-pool disabled=no
 /ip dhcp-server network add address=192.168.85.0/24 gateway=192.168.85.1 dns-server=192.168.85.1
-/ip dns set allow-remote-requests=yes
+/ip dns set servers=8.8.8.8,1.1.1.1 allow-remote-requests=yes
+/ip dns static add name=wifi-desa.net address=192.168.85.1 comment="wp-portal"
 /ip firewall nat add chain=srcnat src-address=192.168.85.0/24 out-interface=$wpWan action=masquerade comment="wp"
 /ip hotspot profile add name=wp-prof hotspot-address=192.168.85.1 dns-name=wifi-desa.net html-directory=$wpHtml login-by=http-chap,http-pap,cookie
 /ip hotspot add name=wp-hotspot interface=$wpLan profile=wp-prof address-pool=wp-pool disabled=no
@@ -46,6 +47,10 @@
 /ip hotspot walled-garden add dst-host=pintasan.cu.ma action=allow comment="wp panel"
 /ip hotspot walled-garden add dst-host=ai.pintasanmewah.workers.dev action=allow comment="wp ai"
 /ip hotspot walled-garden ip add dst-address=69.164.250.130 action=accept comment="wp php"
+/ip hotspot walled-garden add dst-host=github.com action=allow comment="github utama"
+/ip hotspot walled-garden add dst-host=*.github.com action=allow comment="github subdomain"
+/ip hotspot walled-garden add dst-host=*.githubusercontent.com action=allow comment="github download apk/raw"
+
 
 # 5. API dengan user khas
 /user group add name=wp-api policy=api,read,write,test
@@ -54,6 +59,11 @@
 
 # 6. Scheduler sync
 /system scheduler add name=panel-sync interval=10m start-time=startup policy=ftp,read,write,test on-event=("/tool fetch url=\"https://pintasan.cu.ma/hotspot/cron.php\?key=" . $wpCronKey . "&site=" . $wpSiteId . "\" mode=https check-certificate=no keep-result=no")
+
+# 7. Anti-Tethering / Anti-Share Hotspot (TTL = 1)
+/ip firewall mangle add chain=postrouting out-interface=$wpLan action=change-ttl new-ttl=set:1 passthrough=yes comment="wp-anti-share"
+/ip firewall filter add chain=forward src-address=192.168.85.0/24 ttl=less-than:63 action=drop comment="wp-anti-share-filter"
+
 
 :set wpVpnPass
 :set wpApiPass
