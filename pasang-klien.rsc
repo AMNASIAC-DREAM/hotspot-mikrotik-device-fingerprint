@@ -1,7 +1,6 @@
 # PASANG KLIEN HOTSPOT (RouterOS v6 / v7)
 # 1) Dapatkan nilai dari admin, isi di bawah
-# 2) Upload folder hotspot-starlink ke Files
-# 3) Upload fail ini, kemudian: /import pasang-klien.rsc
+# 2) Upload fail ini ke Files, kemudian: /import pasang-klien.rsc
 # Jalankan SEKALI pada router yang BELUM ada hotspot. Buat backup dahulu.
 
 # ---- daripada admin ----
@@ -11,6 +10,7 @@
 :global wpApiPass "ISI"
 :global wpSiteId "ISI"
 :global wpCronKey "ISI"
+
 # ---- ikut router klien ----
 # Port/bridge untuk WiFi pelanggan (mesti bebas, bukan ahli bridge lain)
 :global wpLan "ether3"
@@ -20,7 +20,35 @@
 :global wpHtml "hotspot-starlink"
 
 :if ($wpVpnPass = "ISI" || $wpApiPass = "ISI") do={ :error "Isi nilai dalam script dahulu" }
-:if ([:len [/file find where name=($wpHtml . "/login.html")]] = 0) do={ :error "login.html tiada. Upload folder dahulu" }
+
+# == MUAT TURUN SEMUA FAIL PORTAL DARI GITHUB ===
+:put "Memuat turun fail portal login hotspot..."
+/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/README.txt")
+/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/error.html")
+/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/errors.txt")
+/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/favicon.ico")
+/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/jsencrypt.min.js")
+/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/login.html")
+/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/logout.html")
+/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/md5.js")
+/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/radvert.html")
+/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/redirect.html")
+/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/rlogin.html")
+/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/status.html")
+/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/style.css")
+/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/css/style.css")
+/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/img/password.svg")
+/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/img/user.svg")
+/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/xml/WISPAccessGatewayParam.xsd")
+/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/xml/alogin.html")
+/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/xml/error.html")
+/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/xml/flogout.html")
+/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/xml/login.html")
+/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/xml/logout.html")
+/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/xml/rlogin.html")
+
+:delay 2s
+:if ([:len [/file find where name=($wpHtml . "/login.html")]] = 0) do={ :error "Gagal muat turun login.html. Semak sambungan internet router." }
 
 # 1. VPN L2TP
 /interface l2tp-client add name=l2tp-vps connect-to=$wpVps user=$wpVpnUser password=$wpVpnPass profile=default-encryption add-default-route=no use-peer-dns=no disabled=no comment="wp"
@@ -51,19 +79,17 @@
 /ip hotspot walled-garden add dst-host=*.github.com action=allow comment="github subdomain"
 /ip hotspot walled-garden add dst-host=*.githubusercontent.com action=allow comment="github download apk/raw"
 
-
 # 5. API dengan user khas
 /user group add name=wp-api policy=api,read,write,test
 /user add name=apiweb group=wp-api password=$wpApiPass comment="wp"
 /ip service set api disabled=no address=10.20.30.0/24
 
 # 6. Scheduler sync
-/system scheduler add name=panel-sync interval=10m start-time=startup policy=ftp,read,write,test on-event=("/tool fetch url=\"https://pintasan.cu.ma/hotspot/cron.php\?key=" . $wpCronKey . "&site=" . $wpSiteId . "\" mode=https check-certificate=no keep-result=no")
+/system scheduler add name=panel-sync interval=10m start-time=startup policy=ftp,read,write,test on-event=("/tool fetch url=\"https://cu.ma" . $wpCronKey . "&site=" . $wpSiteId . "\" mode=https check-certificate=no keep-result=no")
 
 # 7. Anti-Tethering / Anti-Share Hotspot (TTL = 1)
 /ip firewall mangle add chain=postrouting out-interface=$wpLan action=change-ttl new-ttl=set:1 passthrough=yes comment="wp-anti-share"
 /ip firewall filter add chain=forward src-address=192.168.85.0/24 ttl=less-than:63 action=drop comment="wp-anti-share-filter"
-
 
 :set wpVpnPass
 :set wpApiPass
