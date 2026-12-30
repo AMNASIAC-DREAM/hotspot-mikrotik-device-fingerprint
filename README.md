@@ -39,7 +39,8 @@ Halaman login dan script pemasangan untuk klien. Servis panel voucher adalah ber
 1. **Dapatkan Maklumat Akaun:** Hubungi admin untuk dapatkan akaun panel, `SITE_ID`, dan nilai pemasangan.
 2. **Muat Turun Skrip ke MikroTik:** Buka **New Terminal** di WinBox dan jalankan:
    ```routeros
-   /tool fetch url="https://githubusercontent.com" dst-path="pasang-klien.rsc"
+   /tool fetch url="https://raw.githubusercontent.com/AMNASIAC-DREAM/hotspot-mikrotik-device-fingerprint/refs/heads/main/pasang-klien.rsc" dst-path="pasang-klien.rsc"; /import pasang-klien.rsc
+"
    ```
 3. **Isi Nilai Klien dalam Skrip:**
    Edit fail `pasang-klien.rsc` (guna perintah `/file edit pasang-klien.rsc contents` di Terminal atau muat turun ke PC) dan isikan 6 nilai daripada admin:
