@@ -78,6 +78,8 @@
 /ip hotspot walled-garden add dst-host=github.com action=allow comment="github utama"
 /ip hotspot walled-garden add dst-host=*.github.com action=allow comment="github subdomain"
 /ip hotspot walled-garden add dst-host=*.githubusercontent.com action=allow comment="github download apk/raw"
+/ip hotspot walled-garden ip add action=accept dst-host=cloud.pintasanmewah.workers.dev comment="muat turun APK"
+/ip hotspot walled-garden add dst-host=cloud.pintasanmewah.workers.dev comment="muat turun APK"
 
 # 5. API dengan user khas
 /user group add name=wp-api policy=api,read,write,test
