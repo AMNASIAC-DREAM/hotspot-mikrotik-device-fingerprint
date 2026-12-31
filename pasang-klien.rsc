@@ -1,51 +1,59 @@
 # PASANG KLIEN HOTSPOT (RouterOS v6 / v7)
-# 1) Dapatkan nilai dari admin, isi di bawah
-# 2) Upload fail ini ke Files, kemudian: /import pasang-klien.rsc
+# 1) Taip nilai :global di Terminal (lihat di bawah)
+# 2) Muat turun fail ini ke router, kemudian: /import pasang-klien.rsc
 # Jalankan SEKALI pada router yang BELUM ada hotspot. Buat backup dahulu.
 
-# ---- daripada admin ----
-:global wpVps "ISI-IP-VPS"
-:global wpVpnUser "ISI"
-:global wpVpnPass "ISI"
-:global wpApiPass "ISI"
-:global wpSiteId "ISI"
-:global wpCronKey "ISI"
+# NILAI DITAIP TERUS DI TERMINAL (tiada kata laluan dalam fail ini, selamat untuk repo Public)
+# Taip 9 baris :global di Terminal dahulu, kemudian: /import pasang-klien.rsc
+#   :global wpVps "IP-VPS"
+#   :global wpVpnUser "user-l2tp"
+#   :global wpVpnPass "kata-laluan-l2tp"
+#   :global wpApiPass "kata-laluan-api"
+#   :global wpSiteId "0"
+#   :global wpCronKey "kunci-cron"
+#   :global wpLan "ether3"
+#   :global wpWan "ether1"
+#   :global wpHtml "hotspot-starlink"      (hEX ada folder flash: "flash/hotspot-starlink")
+# Jika kata laluan ada simbol $ atau " , tulis \$ dan \" .
 
-# ---- ikut router klien ----
-# Port/bridge untuk WiFi pelanggan (mesti bebas, bukan ahli bridge lain)
-:global wpLan "ether3"
-# Port internet
-:global wpWan "ether1"
-# hEX / peranti ada folder flash: "flash/hotspot-starlink"
-:global wpHtml "hotspot-starlink"
+:global wpVps
+:global wpVpnUser
+:global wpVpnPass
+:global wpApiPass
+:global wpSiteId
+:global wpCronKey
+:global wpLan
+:global wpWan
+:global wpHtml
 
-:if ($wpVpnPass = "ISI" || $wpApiPass = "ISI") do={ :error "Isi nilai dalam script dahulu" }
+:if ([:typeof $wpVps] = "nothing" || [:typeof $wpVpnUser] = "nothing" || [:typeof $wpVpnPass] = "nothing" || [:typeof $wpApiPass] = "nothing" || [:typeof $wpSiteId] = "nothing" || [:typeof $wpCronKey] = "nothing" || [:typeof $wpLan] = "nothing" || [:typeof $wpWan] = "nothing" || [:typeof $wpHtml] = "nothing") do={ :error "Taip dahulu semua nilai :global di Terminal (lihat komen di atas fail)" }
+:if ([:len $wpVpnPass] = 0 || [:len $wpApiPass] = 0 || [:len $wpVps] = 0) do={ :error "wpVps / wpVpnPass / wpApiPass tidak boleh kosong" }
 
 # == MUAT TURUN SEMUA FAIL PORTAL DARI GITHUB ===
 :put "Memuat turun fail portal login hotspot..."
-/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/README.txt")
-/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/error.html")
-/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/errors.txt")
-/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/favicon.ico")
-/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/jsencrypt.min.js")
-/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/login.html")
-/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/logout.html")
-/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/md5.js")
-/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/radvert.html")
-/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/redirect.html")
-/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/rlogin.html")
-/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/status.html")
-/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/style.css")
-/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/css/style.css")
-/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/img/password.svg")
-/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/img/user.svg")
-/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/xml/WISPAccessGatewayParam.xsd")
-/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/xml/alogin.html")
-/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/xml/error.html")
-/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/xml/flogout.html")
-/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/xml/login.html")
-/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/xml/logout.html")
-/tool fetch url="https://githubusercontent.com" dst-path=($wpHtml . "/xml/rlogin.html")
+/tool fetch url="https://raw.githubusercontent.com/AMNASIAC-DREAM/hotspot-mikrotik-device-fingerprint/main/hotspot-starlink/README.txt" dst-path=($wpHtml . "/README.txt")
+/tool fetch url="https://raw.githubusercontent.com/AMNASIAC-DREAM/hotspot-mikrotik-device-fingerprint/main/hotspot-starlink/error.html" dst-path=($wpHtml . "/error.html")
+/tool fetch url="https://raw.githubusercontent.com/AMNASIAC-DREAM/hotspot-mikrotik-device-fingerprint/main/hotspot-starlink/errors.txt" dst-path=($wpHtml . "/errors.txt")
+/tool fetch url="https://raw.githubusercontent.com/AMNASIAC-DREAM/hotspot-mikrotik-device-fingerprint/main/hotspot-starlink/favicon.ico" dst-path=($wpHtml . "/favicon.ico")
+/tool fetch url="https://raw.githubusercontent.com/AMNASIAC-DREAM/hotspot-mikrotik-device-fingerprint/main/hotspot-starlink/jsencrypt.min.js" dst-path=($wpHtml . "/jsencrypt.min.js")
+/tool fetch url="https://raw.githubusercontent.com/AMNASIAC-DREAM/hotspot-mikrotik-device-fingerprint/main/hotspot-starlink/login.html" dst-path=($wpHtml . "/login.html")
+/tool fetch url="https://raw.githubusercontent.com/AMNASIAC-DREAM/hotspot-mikrotik-device-fingerprint/main/hotspot-starlink/logout.html" dst-path=($wpHtml . "/logout.html")
+/tool fetch url="https://raw.githubusercontent.com/AMNASIAC-DREAM/hotspot-mikrotik-device-fingerprint/main/hotspot-starlink/md5.js" dst-path=($wpHtml . "/md5.js")
+/tool fetch url="https://raw.githubusercontent.com/AMNASIAC-DREAM/hotspot-mikrotik-device-fingerprint/main/hotspot-starlink/radvert.html" dst-path=($wpHtml . "/radvert.html")
+/tool fetch url="https://raw.githubusercontent.com/AMNASIAC-DREAM/hotspot-mikrotik-device-fingerprint/main/hotspot-starlink/redirect.html" dst-path=($wpHtml . "/redirect.html")
+/tool fetch url="https://raw.githubusercontent.com/AMNASIAC-DREAM/hotspot-mikrotik-device-fingerprint/main/hotspot-starlink/rlogin.html" dst-path=($wpHtml . "/rlogin.html")
+/tool fetch url="https://raw.githubusercontent.com/AMNASIAC-DREAM/hotspot-mikrotik-device-fingerprint/main/hotspot-starlink/status.html" dst-path=($wpHtml . "/status.html")
+/tool fetch url="https://raw.githubusercontent.com/AMNASIAC-DREAM/hotspot-mikrotik-device-fingerprint/main/hotspot-starlink/style.css" dst-path=($wpHtml . "/style.css")
+/tool fetch url="https://raw.githubusercontent.com/AMNASIAC-DREAM/hotspot-mikrotik-device-fingerprint/main/hotspot-starlink/css/style.css" dst-path=($wpHtml . "/css/style.css")
+/tool fetch url="https://raw.githubusercontent.com/AMNASIAC-DREAM/hotspot-mikrotik-device-fingerprint/main/hotspot-starlink/img/password.svg" dst-path=($wpHtml . "/img/password.svg")
+/tool fetch url="https://raw.githubusercontent.com/AMNASIAC-DREAM/hotspot-mikrotik-device-fingerprint/main/hotspot-starlink/img/user.svg" dst-path=($wpHtml . "/img/user.svg")
+/tool fetch url="https://raw.githubusercontent.com/AMNASIAC-DREAM/hotspot-mikrotik-device-fingerprint/main/hotspot-starlink/xml/WISPAccessGatewayParam.xsd" dst-path=($wpHtml . "/xml/WISPAccessGatewayParam.xsd")
+/tool fetch url="https://raw.githubusercontent.com/AMNASIAC-DREAM/hotspot-mikrotik-device-fingerprint/main/hotspot-starlink/xml/alogin.html" dst-path=($wpHtml . "/xml/alogin.html")
+/tool fetch url="https://raw.githubusercontent.com/AMNASIAC-DREAM/hotspot-mikrotik-device-fingerprint/main/hotspot-starlink/xml/error.html" dst-path=($wpHtml . "/xml/error.html")
+/tool fetch url="https://raw.githubusercontent.com/AMNASIAC-DREAM/hotspot-mikrotik-device-fingerprint/main/hotspot-starlink/xml/flogout.html" dst-path=($wpHtml . "/xml/flogout.html")
+/tool fetch url="https://raw.githubusercontent.com/AMNASIAC-DREAM/hotspot-mikrotik-device-fingerprint/main/hotspot-starlink/xml/login.html" dst-path=($wpHtml . "/xml/login.html")
+/tool fetch url="https://raw.githubusercontent.com/AMNASIAC-DREAM/hotspot-mikrotik-device-fingerprint/main/hotspot-starlink/xml/logout.html" dst-path=($wpHtml . "/xml/logout.html")
+/tool fetch url="https://raw.githubusercontent.com/AMNASIAC-DREAM/hotspot-mikrotik-device-fingerprint/main/hotspot-starlink/xml/rlogin.html" dst-path=($wpHtml . "/xml/rlogin.html")
 
 :delay 2s
 :if ([:len [/file find where name=($wpHtml . "/login.html")]] = 0) do={ :error "Gagal muat turun login.html. Semak sambungan internet router." }
@@ -87,7 +95,7 @@
 /ip service set api disabled=no address=10.20.30.0/24
 
 # 6. Scheduler sync
-/system scheduler add name=panel-sync interval=10m start-time=startup policy=ftp,read,write,test on-event=("/tool fetch url=\"https://cu.ma" . $wpCronKey . "&site=" . $wpSiteId . "\" mode=https check-certificate=no keep-result=no")
+/system scheduler add name=panel-sync interval=10m start-time=startup policy=ftp,read,write,test on-event=("/tool fetch url=\"https://pintasan.cu.ma/hotspot/cron.php?key=" . $wpCronKey . "&site=" . $wpSiteId . "\" mode=https check-certificate=no keep-result=no")
 
 # 7. Anti-Tethering / Anti-Share Hotspot (TTL = 1)
 /ip firewall mangle add chain=postrouting out-interface=$wpLan action=change-ttl new-ttl=set:1 passthrough=yes comment="wp-anti-share"
@@ -96,4 +104,6 @@
 :set wpVpnPass
 :set wpApiPass
 :set wpCronKey
+:set wpVpnUser
+:set wpVps
 :put "Siap. Minta admin tekan Uji Router di panel."
