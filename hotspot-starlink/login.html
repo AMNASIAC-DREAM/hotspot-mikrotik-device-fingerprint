@@ -95,8 +95,8 @@
         <button type="submit" class="btn-primary" id="btnLogin">Hubungkan Sekarang</button>
       </form>
 
-      <div id="trialSection" style="display:none;">
-        <button type="button" class="btn-secondary" id="btnTrial" onclick="handleTrial()">&#9201;&#65039; Cuba Trial Percuma</button>
+      <div id="trialSection">
+        <button type="button" class="btn-secondary" id="btnTrial" onclick="openModal('modal-apk')">&#9201;&#65039; Cuba Trial 1 Jam di APK</button>
         <div class="trial-note" id="trialNote">Setiap peranti boleh cuba sekali setiap 24 jam</div>
       </div>
     </div>
@@ -143,6 +143,17 @@
     <div class="modal-head"><h3 class="modal-title">Khidmat Pelanggan</h3><button type="button" class="icon-btn" onclick="closeModal('modal-support')">&times;</button></div>
     <p style="font-size:13px;color:#D1D5DB;line-height:1.5;margin:0 0 14px;">Perlukan voucher baharu atau ada masalah sambungan? Tanya Pembantu AI STARLINK. Jika perlu, ia akan sambungkan anda kepada Admin.</p>
     <button type="button" class="btn-primary" onclick="aiOpen()" style="display:flex;align-items:center;justify-content:center;width:100%">Tanya AI</button>
+  </div>
+</div>
+
+<div id="modal-apk" class="modal-backdrop" onclick="if(event.target===this)closeModal('modal-apk')">
+  <div class="modal-panel">
+    <div class="modal-head"><h3 class="modal-title">Muat Turun APK</h3><button type="button" class="icon-btn" onclick="closeModal('modal-apk')">&times;</button></div>
+    <p style="font-size:13px;color:#D1D5DB;line-height:1.5;margin:0 0 12px;">Tekan Buka di Chrome untuk memuat turun aplikasi. Jika tidak terbuka, salin pautan di bawah dan tampal di bar alamat Chrome. Trial 1 jam dibuat di dalam aplikasi.</p>
+    <a id="btnChrome" class="btn-primary" href="#" style="display:flex;align-items:center;justify-content:center;width:100%;margin:0 0 10px;text-decoration:none;box-sizing:border-box">Buka di Chrome</a>
+    <input type="text" id="apkLink" class="input mono" readonly onclick="this.select()" style="font-size:12px;" />
+    <button type="button" class="btn-primary" id="btnCopyApk" onclick="copyApkLink()" style="display:flex;align-items:center;justify-content:center;width:100%;margin-top:10px">Salin Pautan</button>
+    <button type="button" class="btn-secondary" onclick="closeModal('modal-apk')" style="margin-top:10px">Kembali</button>
   </div>
 </div>
 
@@ -209,8 +220,28 @@
 <script>
   function openModal(id) { document.getElementById(id).classList.add('open'); }
   function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+  // Pautan muat turun APK (tukar di sini sahaja)
+  var APK_DL_URL = 'https://cloud.pintasanmewah.workers.dev/share/WifiDesa.apk';
+  (function () {
+    var e = document.getElementById('apkLink'); if (e) e.value = APK_DL_URL;
+    var c = document.getElementById('btnChrome');
+    if (c) c.href = 'intent://' + APK_DL_URL.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(APK_DL_URL) + ';end';
+  })();
+  function copyApkLink() {
+    var b = document.getElementById('btnCopyApk');
+    function ok() { b.textContent = 'Pautan disalin'; setTimeout(function () { b.textContent = 'Salin Pautan'; }, 2500); }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(APK_DL_URL).then(ok, function () { window.prompt('Salin pautan ini:', APK_DL_URL); });
+        return;
+      }
+    } catch (e) {}
+    var i = document.getElementById('apkLink');
+    try { i.focus(); i.select(); i.setSelectionRange(0, 999); if (document.execCommand('copy')) { ok(); return; } } catch (e) {}
+    window.prompt('Salin pautan ini:', APK_DL_URL);
+  }
   var ADMIN_WA = '60XXXXXXXXXX'; // GANTI dengan nombor WhatsApp admin (format 60...)
-  var KIOSK_INFO = 'ISI: lokasi kiosk dan waktu operasi'; // GANTI untuk setiap router/kawasan
+  var KIOSK_INFO = 'ISI: Perumahan Pintasan satu dekat bumbung solar, lokasi kiosk rumah Kakak Annie/admin, waktu buka setiap hari sampai mati karan'; // GANTI untuk setiap router/kawasan
   document.querySelectorAll('[data-wa]').forEach(function (a) {
     a.href = 'https://wa.me/' + ADMIN_WA + '?text=' + encodeURIComponent(a.getAttribute('data-wa'));
   });
@@ -262,6 +293,16 @@
                 return 'hidden-by-chrome';
             }
             
+            // Peranti bukan Android: UA tidak mengandungi model, jadi guna jenis peranti sebagai label.
+            var sz = (screen.width || 0) + 'x' + (screen.height || 0);
+            if (/iPhone/.test(ua)) return 'iPhone ' + sz;
+            if (/iPad/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1)) return 'iPad ' + sz;
+            if (/Android/.test(ua)) return 'Android ' + sz;
+            if (/SmartTV|SMART-TV|Tizen|WebOS|Web0S|HbbTV|BRAVIA|AppleTV/i.test(ua)) return 'TV ' + sz;
+            if (/Windows/.test(ua)) return 'Windows PC ' + sz;
+            if (/Macintosh/.test(ua)) return 'Mac ' + sz;
+            if (/CrOS/.test(ua)) return 'Chromebook ' + sz;
+            if (/Linux/.test(ua)) return 'Linux PC ' + sz;
             return 'unknown';
         }
         
@@ -379,7 +420,7 @@
             }
 
             showLoading('Mengesahkan peranti...');
-            const requestBody = { voucher: voucher, site: SITE_ID, dna: dnaPayload() };
+            const requestBody = { voucher: voucher, site: SITE_ID, mac: '$(mac)', dna: dnaPayload() };
             document.getElementById('requestContent').textContent = 'REQUEST:\n' + JSON.stringify(requestBody, null, 2);
             document.getElementById('requestBadge').textContent = 'Sent';
 
@@ -393,6 +434,13 @@
                 hideLoading();
 
                 if (result.success && result.login) {
+                    // Server terima DNA peranti ini: rekod sebagai pemilik voucher (untuk Lihat Status)
+                    try {
+                        const milik = JSON.parse(localStorage.getItem('milik_vouchers') || '[]');
+                        const kod = String(voucher).trim().toUpperCase();
+                        if (milik.indexOf(kod) === -1) milik.push(kod);
+                        localStorage.setItem('milik_vouchers', JSON.stringify(milik));
+                    } catch (e) {}
                     showLoading('Menyambung ke internet...');
                     submitToMikrotikAjax(result.login.username, result.login.password).then((lr) => {
                         hideLoading();
@@ -405,6 +453,8 @@
                         hideLoading();
                         showSuccessBox(voucher);
                     });
+                } else if (result.error === 'APP_LOCKED' && typeof appGateShow === 'function') {
+                    appGateShow(true);   // voucher terkunci pada APK
                 } else {
                     showResult(false, 'Pengesahan Gagal', result.message || 'Ralat tidak diketahui');
                 }
@@ -749,14 +799,11 @@
                 const routerSaysNo = ('$(trial)' === 'no');
                 if (r.data.success && r.data.usedToday === false && !routerSaysNo) {
                     trialState = 'available';
-                    section.style.display = 'block';
-                    document.getElementById('trialNote').textContent = 'Setiap peranti boleh cuba sekali setiap 24 jam';
                 } else {
                     trialState = (r.data.success ? 'used' : 'unknown');   // sudah guna (DNA atau MAC di router)
-                    section.style.display = 'none';
                 }
             } catch (e) {
-                section.style.display = 'none'; // pelayan tidak dicapai: sembunyi (selamat)
+                // pelayan tidak dicapai: butang APK tetap kelihatan
             }
         }
 
@@ -836,7 +883,18 @@
       // Sebarang ralat login (bukan masalah sambungan ke pelayan) + ada kod voucher => tawarkan "Lihat Status"
       var expired = !success && String(title).indexOf('Sambungan') !== 0;
       if (btn) {
-        if (expired && v) {
+        // Lihat Status hidup hanya untuk voucher yang pernah berjaya login di browser ini
+        var milikSaya = false;
+        try { milikSaya = JSON.parse(localStorage.getItem('milik_vouchers') || '[]').indexOf(v) !== -1; } catch (e) {}
+        var lain = expired && !!v && (!milikSaya || String(message).indexOf('peranti lain') !== -1);
+        btn.disabled = lain;
+        btn.style.opacity = lain ? '0.4' : '';
+        btn.style.cursor = lain ? 'not-allowed' : '';
+        if (lain) {
+          btn.textContent = 'Lihat Status';
+          btn.onclick = null;
+          // butang dimatikan, jadi ketik luar kotak atau pangkah untuk tutup
+        } else if (expired && v) {
           btn.textContent = 'Lihat Status';
           btn.onclick = function () { window.location.href = PANEL_URL + '/status.php?voucher=' + encodeURIComponent(v); };
         } else {
@@ -952,7 +1010,7 @@ function goToProfile() {
 <!-- ===== STARLINK AI CHAT: BAHAGIAN 3 (JS) ===== -->
 <script>
 (function () {
-  var AI_URL = 'https://WORKER-ANDA.example';
+  var AI_URL = 'https://ai.pintasanmewah.workers.dev';
   var VOUCHER_RE = /\b(?=[A-Za-z-]*\d)[A-Za-z]{1,4}-[A-Za-z0-9]{4,10}\b/;
 
   var overlay = document.getElementById('aiOverlay');
@@ -1257,6 +1315,81 @@ function goToProfile() {
     return false;
   };
   window.aiClose = close;
+})();
+</script>
+
+<!-- ═══ PILIHAN LOG MASUK: WEB / APK (Android sahaja) ═══ -->
+<style>
+#appGate{display:none;position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:20px;}
+#appGate.open{display:flex;}
+#appGate .ag-box{width:100%;max-width:380px;background:#0a0a0a;border:1px solid #27272a;border-radius:16px;padding:22px 18px;color:#e4e4e7;font-family:inherit;}
+#appGate h3{margin:0 0 6px;font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:#fff;}
+#appGate p{margin:0 0 14px;font-size:13px;line-height:1.55;color:#a1a1aa;}
+#appGate button,#appGate a.ag-btn{display:block;width:100%;box-sizing:border-box;text-align:center;padding:13px;border-radius:10px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-top:10px;cursor:pointer;text-decoration:none;font-family:inherit;}
+#appGate .ag-primary{background:#fff;color:#000;border:0;font-weight:600;}
+#appGate .ag-ghost{background:transparent;color:#e4e4e7;border:1px solid #3f3f46;}
+#appGate .ag-fallback{display:none;margin-top:14px;padding-top:12px;border-top:1px solid #27272a;}
+#appGate .ag-fallback.open{display:block;}
+</style>
+<div id="appGate" role="dialog" aria-modal="true">
+  <div class="ag-box">
+    <h3 id="agTitle">Pilih cara log masuk</h3>
+    <p id="agText">Anda boleh log masuk melalui web atau aplikasi WiFi Desa (Android).</p>
+    <button type="button" class="ag-ghost" id="agWeb" onclick="appGateClose()">Log masuk melalui web</button>
+    <button type="button" class="ag-primary" onclick="appGateClose()">Kembali</button>
+  </div>
+</div>
+<script>
+(function () {
+  var APP_SCHEME = 'wifidesa', APP_PKG = 'com.wifidesa';
+  var isAndroid = /Android/i.test(navigator.userAgent);
+  function apkUrl() { return PANEL_URL + '/apk.php'; }
+  function el(id) { return document.getElementById(id); }
+  function seen() { try { return sessionStorage.getItem('agDone') === '1'; } catch (e) { return false; } }
+  function mark() { try { sessionStorage.setItem('agDone', '1'); } catch (e) {} }
+
+  window.appGateShow = function (locked) {
+    if (!isAndroid) return;
+        if (locked) {
+      el('agTitle').textContent = 'Voucher terkunci pada APK';
+      el('agText').textContent = 'Voucher ini sudah log masuk melalui APK. Sila buka aplikasi untuk menggunakannya.';
+      el('agWeb').style.display = 'none';
+    } else {
+      el('agTitle').textContent = 'Pilih cara log masuk';
+      el('agText').textContent = 'Anda boleh log masuk melalui web atau aplikasi WiFi Desa (Android).';
+      el('agWeb').style.display = '';
+    }
+    el('appGate').classList.add('open');
+  };
+  window.appGateClose = function () { mark(); el('appGate').classList.remove('open'); };
+  window.appGateOpenApp = function () {
+    var v = ((el('voucherInput') || {}).value || '').trim();
+    var url = 'intent://login' + (v ? '?voucher=' + encodeURIComponent(v) : '') +
+      '#Intent;scheme=' + APP_SCHEME + ';package=' + APP_PKG + ';end';
+    var left = false;
+    var onVis = function () { if (document.hidden) left = true; };
+    document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('pagehide', onVis);
+    try { window.location.href = url; } catch (e) {}
+    setTimeout(function () {
+      document.removeEventListener('visibilitychange', onVis);
+      if (!left) el('agFallback').classList.add('open');   // app tidak terbuka
+    }, 1600);
+  };
+  window.appGateCopy = function () {
+    var t = apkUrl(), b = el('agCopy');
+    function ok() { b.textContent = 'Pautan disalin'; }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(t).then(ok, function () { window.prompt('Salin pautan ini:', t); });
+        return;
+      }
+    } catch (e) {}
+    window.prompt('Salin pautan ini:', t);
+  };
+  if (isAndroid && !seen()) {
+    window.addEventListener('load', function () { appGateShow(false); });
+  }
 })();
 </script>
 </body>
